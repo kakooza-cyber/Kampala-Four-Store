@@ -3,9 +3,10 @@
 import { useState } from "react";
 import Image, { StaticImageData } from "next/image";
 import { Expand, X } from "lucide-react";
-import gameplayImg from "@/src/assets/images/screenshot_gameplay_board_1796919601164.jpg";
-import modesImg from "@/src/assets/images/screenshot_modes_menu_1796919603134.jpg";
-import victoryImg from "@/src/assets/images/screenshot_match_victory_1796919602303.jpg";
+import homeImg from "@/src/assets/images/kampala-four-home.png";
+import onlineImg from "@/src/assets/images/kampala-four-online.png";
+import aiImg from "@/src/assets/images/kampala-four-ai.png";
+import localImg from "@/src/assets/images/kampala-four-local.png";
 
 interface ScreenshotItem {
   id: string;
@@ -17,25 +18,36 @@ interface ScreenshotItem {
 
 const SCREENSHOTS: ScreenshotItem[] = [
   {
-    id: "gameplay",
-    title: "7x6 Classic Board",
-    caption: "Tap any column to drop your crimson or gold disc with clean turn tracking.",
-    src: gameplayImg,
-    alt: "Kampala Four gameplay board showing red and yellow discs in a 7 by 6 grid",
+    id: "home",
+    title: "Home & Game Modes",
+    caption:
+      "Choose Play vs Computer, Local 2 Player, Online Multiplayer, or the Kampala Cup Tournament.",
+    src: homeImg,
+    alt: "Kampala Four Android home screen showing Play vs Computer, Local 2 Player, Online Multiplayer, and Kampala Cup Tournament modes",
   },
   {
-    id: "modes",
-    title: "Solo AI & Pass-and-Play",
-    caption: "Switch between local two-player matches and three AI difficulty levels.",
-    src: modesImg,
-    alt: "Kampala Four game modes menu showing Pass and Play and vs Computer options",
+    id: "online",
+    title: "Online Lobby & Rooms",
+    caption:
+      "Jump into skill-matched Quick Matches or create and join Private Rooms with a room code.",
+    src: onlineImg,
+    alt: "Kampala Four Online Lobby screen showing Quick Match and Private Room code options",
   },
   {
-    id: "victory",
-    title: "Instant Win Highlight",
-    caption: "Winning horizontal, vertical, or diagonal alignments light up immediately.",
-    src: victoryImg,
-    alt: "Kampala Four victory screen highlighting four connected golden discs",
+    id: "ai",
+    title: "Play vs Kampala AI",
+    caption:
+      "Challenge Easy, Medium, or Hard AI opponents with live turn indicators and score tracking.",
+    src: aiImg,
+    alt: "Kampala Four match board playing as Player 1 Red against Kampala AI Yellow",
+  },
+  {
+    id: "local",
+    title: "Local 2 Player",
+    caption:
+      "Pass and play on a single Android screen with instant column drops and tie tracking.",
+    src: localImg,
+    alt: "Kampala Four Local 2 Player board showing Player 1 Red versus Player 2 Yellow",
   },
 ];
 
@@ -86,18 +98,18 @@ export default function ScreenshotsFeaturesSection() {
             </h2>
           </div>
           <p className="max-w-md text-sm text-[#57534E]">
-            Tap any screenshot below to inspect the Android interface full-size.
+            Tap any screenshot below to inspect the full Android screen.
           </p>
         </div>
 
-        {/* Screenshots: horizontal snap on mobile, 3 columns on desktop */}
-        <div className="mt-8 flex snap-x snap-mandatory gap-4 overflow-x-auto pb-2 md:grid md:grid-cols-3 md:gap-6 md:overflow-visible md:pb-0">
+        {/* Screenshots: horizontal snap on mobile, 2 cols on tablet, 4 cols on desktop */}
+        <div className="mt-8 flex snap-x snap-mandatory gap-4 overflow-x-auto pb-2 md:grid md:grid-cols-2 lg:grid-cols-4 md:gap-6 md:overflow-visible md:pb-0">
           {SCREENSHOTS.map((shot) => {
             const hasFailed = Boolean(failedIds[shot.id]);
             return (
               <div
                 key={shot.id}
-                className="w-[78vw] max-w-[300px] shrink-0 snap-start md:w-auto md:max-w-none"
+                className="w-[70vw] max-w-[260px] shrink-0 snap-start md:w-auto md:max-w-none"
               >
                 <button
                   type="button"
@@ -105,18 +117,18 @@ export default function ScreenshotsFeaturesSection() {
                   aria-label={`Inspect ${shot.title} screenshot`}
                   className="group relative block w-full overflow-hidden rounded-2xl border border-[#E5E2DC] bg-[#141413] text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C81E1E]"
                 >
-                  <div className="relative aspect-[3/4] w-full bg-[#141413]">
+                  <div className="relative aspect-[9/20] w-full bg-[#141413]">
                     {!hasFailed ? (
                       <Image
                         src={shot.src}
                         alt={shot.alt}
                         fill
-                        sizes="(max-width: 768px) 78vw, 33vw"
+                        sizes="(max-width: 768px) 70vw, (max-width: 1024px) 46vw, 23vw"
                         referrerPolicy="no-referrer"
                         onError={() =>
                           setFailedIds((prev) => ({ ...prev, [shot.id]: true }))
                         }
-                        className="object-cover transition-transform duration-200 group-hover:scale-[1.02]"
+                        className="object-contain transition-transform duration-200 group-hover:scale-[1.01]"
                       />
                     ) : (
                       <div className="flex h-full w-full flex-col items-center justify-center bg-[#1F1F1D] p-6 text-center text-white">
@@ -180,9 +192,9 @@ export default function ScreenshotsFeaturesSection() {
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="relative w-full max-w-md overflow-hidden rounded-2xl border border-[#32322E] bg-[#141413] p-4"
+            className="relative flex max-h-[92vh] w-full max-w-sm flex-col overflow-hidden rounded-2xl border border-[#32322E] bg-[#141413] p-4"
           >
-            <div className="mb-3 flex items-center justify-between gap-4">
+            <div className="mb-3 flex items-center justify-between gap-4 shrink-0">
               <h3 className="font-display text-base font-bold text-white">
                 {activeShot.title}
               </h3>
@@ -196,18 +208,18 @@ export default function ScreenshotsFeaturesSection() {
               </button>
             </div>
 
-            <div className="relative aspect-[3/4] w-full overflow-hidden rounded-xl bg-[#1F1F1D]">
+            <div className="relative mx-auto aspect-[9/20] w-full max-h-[68vh] overflow-hidden rounded-xl bg-[#1F1F1D]">
               <Image
                 src={activeShot.src}
                 alt={activeShot.alt}
                 fill
-                sizes="(max-width: 768px) 92vw, 448px"
+                sizes="(max-width: 768px) 88vw, 360px"
                 referrerPolicy="no-referrer"
-                className="object-cover"
+                className="object-contain"
               />
             </div>
 
-            <p className="mt-3 text-xs leading-relaxed text-[#D6D3CD]">
+            <p className="mt-3 shrink-0 text-xs leading-relaxed text-[#D6D3CD]">
               {activeShot.caption}
             </p>
           </div>
