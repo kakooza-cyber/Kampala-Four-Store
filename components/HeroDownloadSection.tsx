@@ -14,7 +14,6 @@ import {
   Tag,
 } from "lucide-react";
 import { motion } from "motion/react";
-import appIconImg from "@/src/assets/images/kampala_four_icon_1796919601146.jpg";
 import { ReleasesFeedResult } from "@/lib/types";
 import { WEB_GAME_URL } from "@/lib/github-releases";
 
@@ -64,16 +63,16 @@ export default function HeroDownloadSection({
 
             {/* App Identity Row */}
             <div className="mt-8 flex items-center gap-4 border-y border-[#E5E2DC] py-5">
-              <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-2xl border border-[#E5E2DC] bg-[#141413]">
+              <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-2xl border border-[#E5E2DC] bg-black">
                 {!iconFailed ? (
                   <Image
-                    src={appIconImg}
+                    src="/kampala-four-logo.jpg"
                     alt="Kampala Four app icon"
                     fill
                     sizes="64px"
                     referrerPolicy="no-referrer"
                     onError={() => setIconFailed(true)}
-                    className="object-cover"
+                    className="object-contain"
                     priority
                   />
                 ) : (

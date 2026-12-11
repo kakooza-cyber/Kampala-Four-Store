@@ -28,14 +28,45 @@ const jetbrains = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(
+    process.env.VERCEL_URL
+      ? `https://${process.env.VERCEL_URL}`
+      : "http://localhost:3000"
+  ),
   title: "Kampala Four Store — Official Android APK",
   description:
     "Official Android APK store and release hub for the Kampala Four Connect Four strategy game.",
+  manifest: "/manifest.webmanifest",
+  icons: {
+    icon: [
+      { url: "/favicon.ico", sizes: "any" },
+      { url: "/favicon-32x32.png", sizes: "32x32", type: "image/png" },
+      { url: "/icon-192.png", sizes: "192x192", type: "image/png" },
+    ],
+    apple: [
+      { url: "/apple-touch-icon.png", sizes: "180x180", type: "image/png" },
+    ],
+  },
   openGraph: {
     title: "Kampala Four Store — Official Android APK",
     description:
       "Official Android APK store and release hub for the Kampala Four Connect Four strategy game.",
     type: "website",
+    images: [
+      {
+        url: "/kampala-four-logo.jpg",
+        width: 954,
+        height: 1056,
+        alt: "Kampala Four Official Logo",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary",
+    title: "Kampala Four Store — Official Android APK",
+    description:
+      "Official Android APK store and release hub for the Kampala Four Connect Four strategy game.",
+    images: ["/kampala-four-logo.jpg"],
   },
 };
 

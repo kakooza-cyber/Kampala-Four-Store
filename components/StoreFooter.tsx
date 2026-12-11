@@ -1,3 +1,4 @@
+import Image from "next/image";
 import { REPO_RELEASES_URL, REPO_URL, WEB_GAME_URL } from "@/lib/github-releases";
 
 export default function StoreFooter() {
@@ -6,9 +7,21 @@ export default function StoreFooter() {
       <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
         <div className="flex flex-col gap-8 border-b border-[#2A2A28] pb-8 md:flex-row md:items-start md:justify-between">
           <div className="max-w-sm">
-            <span className="font-display text-lg font-bold tracking-tight text-white">
-              Kampala Four Store
-            </span>
+            <div className="flex items-center gap-3">
+              <div className="relative h-9 w-9 shrink-0 overflow-hidden rounded-xl border border-[#2A2A28] bg-black">
+                <Image
+                  src="/kampala-four-logo.jpg"
+                  alt="Kampala Four logo"
+                  fill
+                  sizes="36px"
+                  referrerPolicy="no-referrer"
+                  className="object-contain"
+                />
+              </div>
+              <span className="font-display text-lg font-bold tracking-tight text-white">
+                Kampala Four Store
+              </span>
+            </div>
             <p className="mt-2 text-sm leading-relaxed text-[#A8A29E]">
               Dedicated Android APK distribution storefront for Kampala Four,
               powered automatically by published GitHub Releases.

@@ -1,0 +1,26 @@
+{
+  "name": "Kampala Four Store",
+  "short_name": "Kampala Four",
+  "description": "Official Android APK store and release hub for the Kampala Four Connect Four strategy game.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#FAF9F6",
+  "theme_color": "#141413",
+  "icons": [
+    {
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "/kampala-four-logo.jpg",
+      "sizes": "954x1056",
+      "type": "image/jpeg"
+    }
+  ]
+}

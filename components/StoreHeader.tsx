@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Image from "next/image";
 import { Download, Menu, X } from "lucide-react";
 
 const NAV_LINKS = [
@@ -19,9 +20,20 @@ export default function StoreHeader() {
       <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-8 px-4 sm:px-6 lg:px-8">
         <a
           href="#top"
-          className="font-display text-lg font-bold tracking-tight text-[#141413] whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#C81E1E]"
+          className="inline-flex items-center gap-2.5 font-display text-lg font-bold tracking-tight text-[#141413] whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#C81E1E]"
         >
-          Kampala Four
+          <span className="relative h-8 w-8 shrink-0 overflow-hidden rounded-lg border border-[#E5E2DC] bg-black">
+            <Image
+              src="/kampala-four-logo.jpg"
+              alt="Kampala Four logo"
+              fill
+              sizes="32px"
+              referrerPolicy="no-referrer"
+              className="object-contain"
+              priority
+            />
+          </span>
+          <span>Kampala Four</span>
         </a>
 
         <nav
