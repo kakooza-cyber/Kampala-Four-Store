@@ -1,18 +1,22 @@
 import {
   ApkAsset,
   ChecksumAsset,
+  DiagnosticCategory,
+  ReleaseDiagnosticEndpointStatus,
+  ReleaseDiagnosticResult,
   ReleasesFeedResult,
   StoreRelease,
 } from "./types";
 
-export const REPO_OWNER = "kakooza-cy";
+export const REPO_OWNER = "kakooza-cyber";
 export const REPO_NAME = "Kampala-Four-";
 export const REPO_URL = `https://github.com/${REPO_OWNER}/${REPO_NAME}`;
 export const REPO_RELEASES_URL = `${REPO_URL}/releases`;
 export const REPO_ISSUES_URL = `${REPO_URL}/issues`;
 export const WEB_GAME_URL = "https://kampala-four.vercel.app";
 
-const GITHUB_RELEASES_API_URL = `https://api.github.com/repos/${REPO_OWNER}/${REPO_NAME}/releases`;
+const GITHUB_REPO_API_URL = `https://api.github.com/repos/${REPO_OWNER}/${REPO_NAME}`;
+const GITHUB_RELEASES_API_URL = `${GITHUB_REPO_API_URL}/releases`;
 
 interface GitHubAssetResponse {
   id: number;
@@ -154,6 +158,87 @@ export function getGitHubApiHeaders(token: string, accept = "application/vnd.git
   };
 }
 
+function classifyGitHubStatus(
+  status: number,
+  rateLimitRemaining: string | null
+): DiagnosticCategory {
+  if (status >= 200 && status < 300) {
+    return "ok";
+  }
+  if (status === 401) {
+    return "unauthorized";
+  }
+  if (status === 403) {
+    return rateLimitRemaining === "0" ? "rate_limited" : "forbidden";
+  }
+  if (status === 404) {
+    return "not_found";
+  }
+  return "http_error";
+}
+
+async function probeGitHubEndpoint(
+  url: string,
+  pathLabel: string,
+  token: string | undefined
+): Promise<ReleaseDiagnosticEndpointStatus> {
+  if (!token) {
+    return {
+      endpoint: pathLabel,
+      httpStatus: null,
+      category: "missing_token",
+    };
+  }
+
+  try {
+    const response = await fetch(url, {
+      method: "GET",
+      headers: getGitHubApiHeaders(token),
+      cache: "no-store",
+    });
+
+    return {
+      endpoint: pathLabel,
+      httpStatus: response.status,
+      category: classifyGitHubStatus(
+        response.status,
+        response.headers.get("x-ratelimit-remaining")
+      ),
+    };
+  } catch {
+    return {
+      endpoint: pathLabel,
+      httpStatus: null,
+      category: "network_error",
+    };
+  }
+}
+
+export async function runReleasesDiagnostic(): Promise<ReleaseDiagnosticResult> {
+  const checkedAt = new Date().toISOString();
+  const token = process.env.GITHUB_TOKEN?.trim();
+
+  const [repository, releases] = await Promise.all([
+    probeGitHubEndpoint(
+      GITHUB_REPO_API_URL,
+      `/repos/${REPO_OWNER}/${REPO_NAME}`,
+      token
+    ),
+    probeGitHubEndpoint(
+      GITHUB_RELEASES_API_URL,
+      `/repos/${REPO_OWNER}/${REPO_NAME}/releases`,
+      token
+    ),
+  ]);
+
+  return {
+    tokenPresent: Boolean(token),
+    checkedAt,
+    repository,
+    releases,
+  };
+}
+
 export async function fetchKampalaFourReleases(options?: {
   bypassCache?: boolean;
 }): Promise<ReleasesFeedResult> {
@@ -196,7 +281,7 @@ export async function fetchKampalaFourReleases(options?: {
     if (response.status === 404) {
       return buildErrorResult(
         checkedAt,
-        "GitHub repository or releases endpoint not found (404). Verify kakooza-cy/Kampala-Four- exists and GITHUB_TOKEN has access to this private repository."
+        "GitHub repository or releases endpoint not found (404). Verify kakooza-cyber/Kampala-Four- exists and GITHUB_TOKEN has access to this private repository."
       );
     }
 
@@ -245,7 +330,7 @@ export async function fetchKampalaFourReleases(options?: {
         allReleases: publishedReleases,
         message: hasNonApkReleases
           ? "Published releases exist on GitHub, but none include an Android .apk file yet."
-          : "No APK release has been published yet in kakooza-cy/Kampala-Four-. As soon as a release with a .apk asset is published, it will appear here automatically.",
+          : "No APK release has been published yet in kakooza-cyber/Kampala-Four-. As soon as a release with a .apk asset is published, it will appear here automatically.",
       };
     }
 

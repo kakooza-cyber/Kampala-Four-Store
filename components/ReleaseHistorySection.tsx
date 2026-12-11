@@ -88,7 +88,7 @@ export default function ReleaseHistorySection({
                 </h3>
                 <p className="mt-1.5 max-w-2xl text-sm leading-relaxed text-[#4A4945]">
                   {feed.message ||
-                    "No version history exists yet in kakooza-cy/Kampala-Four-. Each published GitHub Release and its attached Android APK will appear here automatically."}
+                    "No version history exists yet in kakooza-cyber/Kampala-Four-. Each published GitHub Release and its attached Android APK will appear here automatically."}
                 </p>
                 <div className="mt-5 flex flex-wrap items-center gap-3">
                   <button

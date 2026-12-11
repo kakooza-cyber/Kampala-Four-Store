@@ -260,7 +260,7 @@ export default function HeroDownloadSection({
                       </h2>
                       <p className="mt-1.5 text-xs leading-relaxed text-[#E7E5E4]">
                         {feed.message ||
-                          "No Android APK package is currently available in kakooza-cy/Kampala-Four-."}
+                          "No Android APK package is currently available in kakooza-cyber/Kampala-Four-."}
                       </p>
                     </div>
                   </div>

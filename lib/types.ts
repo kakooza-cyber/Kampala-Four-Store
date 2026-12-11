@@ -28,6 +28,29 @@ export interface StoreRelease {
 
 export type ReleaseFeedStatus = "ready" | "no_apk_release" | "error";
 
+export type DiagnosticCategory =
+  | "ok"
+  | "missing_token"
+  | "unauthorized"
+  | "forbidden"
+  | "rate_limited"
+  | "not_found"
+  | "http_error"
+  | "network_error";
+
+export interface ReleaseDiagnosticEndpointStatus {
+  endpoint: string;
+  httpStatus: number | null;
+  category: DiagnosticCategory;
+}
+
+export interface ReleaseDiagnosticResult {
+  tokenPresent: boolean;
+  checkedAt: string;
+  repository: ReleaseDiagnosticEndpointStatus;
+  releases: ReleaseDiagnosticEndpointStatus;
+}
+
 export interface ReleasesFeedResult {
   status: ReleaseFeedStatus;
   repoOwner: string;
@@ -38,4 +61,5 @@ export interface ReleasesFeedResult {
   latestApkRelease: StoreRelease | null;
   allReleases: StoreRelease[];
   message: string | null;
+  diagnostic?: ReleaseDiagnosticResult;
 }
