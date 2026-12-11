@@ -88,7 +88,7 @@ export default function ReleaseHistorySection({
                 </h3>
                 <p className="mt-1.5 max-w-2xl text-sm leading-relaxed text-[#4A4945]">
                   {feed.message ||
-                    "No version history exists yet in kakooza-cyber/Kampala-Four-. Each published GitHub Release and its attached Android APK will appear here automatically."}
+                    "No version history exists yet in kakooza-cy/Kampala-Four-. Each published GitHub Release and its attached Android APK will appear here automatically."}
                 </p>
                 <div className="mt-5 flex flex-wrap items-center gap-3">
                   <button
@@ -211,13 +211,24 @@ export default function ReleaseHistorySection({
                       )}
 
                       <div className="mt-4 flex flex-wrap items-center justify-between gap-2 text-xs text-[#57534E]">
-                        {release.apkAsset ? (
-                          <span className="font-mono">
-                            Package: {release.apkAsset.name}
-                          </span>
-                        ) : (
-                          <span>Source release only</span>
-                        )}
+                        <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                          {release.apkAsset ? (
+                            <span className="font-mono">
+                              Package: {release.apkAsset.name}
+                            </span>
+                          ) : (
+                            <span>Source release only</span>
+                          )}
+                          {release.checksumAsset && (
+                            <a
+                              href={release.checksumAsset.downloadUrl}
+                              download={release.checksumAsset.name}
+                              className="font-mono font-medium text-[#141413] underline underline-offset-4 hover:text-[#C81E1E]"
+                            >
+                              SHA-256: {release.checksumAsset.name}
+                            </a>
+                          )}
+                        </div>
                         <a
                           href={release.htmlUrl}
                           target="_blank"

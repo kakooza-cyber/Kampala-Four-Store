@@ -30,6 +30,7 @@ export default function HeroDownloadSection({
 }: HeroDownloadSectionProps) {
   const [iconFailed, setIconFailed] = useState(false);
   const latestApk = feed.latestApkRelease?.apkAsset ?? null;
+  const latestChecksum = feed.latestApkRelease?.checksumAsset ?? null;
   const latestRelease = feed.latestApkRelease;
 
   return (
@@ -211,7 +212,7 @@ export default function HeroDownloadSection({
                     <span>Download APK ({latestApk.sizeFormatted})</span>
                   </a>
 
-                  <div className="flex items-center justify-between gap-3 pt-1 text-xs text-[#A8A29E]">
+                  <div className="flex flex-wrap items-center justify-between gap-3 pt-1 text-xs text-[#A8A29E]">
                     <span className="inline-flex items-center gap-1.5">
                       <ShieldCheck
                         className="h-4 w-4 text-[#4ADE80]"
@@ -220,15 +221,26 @@ export default function HeroDownloadSection({
                       <span>Direct from GitHub Releases</span>
                     </span>
 
-                    <a
-                      href={latestRelease.htmlUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1 font-medium text-[#FAF9F6] underline underline-offset-4 hover:text-[#FACC15]"
-                    >
-                      <span>Release notes</span>
-                      <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
-                    </a>
+                    <div className="flex items-center gap-4">
+                      {latestChecksum && (
+                        <a
+                          href={latestChecksum.downloadUrl}
+                          download={latestChecksum.name}
+                          className="font-mono font-medium text-[#FAF9F6] underline underline-offset-4 hover:text-[#FACC15]"
+                        >
+                          SHA-256 ({latestChecksum.sizeFormatted})
+                        </a>
+                      )}
+                      <a
+                        href={latestRelease.htmlUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1 font-medium text-[#FAF9F6] underline underline-offset-4 hover:text-[#FACC15]"
+                      >
+                        <span>Release notes</span>
+                        <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+                      </a>
+                    </div>
                   </div>
                 </div>
               </div>
@@ -243,12 +255,12 @@ export default function HeroDownloadSection({
                     <div>
                       <h2 className="text-sm font-bold text-[#FACC15]">
                         {feed.status === "error"
-                          ? "Unable to Reach GitHub Releases"
+                          ? "Unable to Load GitHub Releases"
                           : "No APK Release Published Yet"}
                       </h2>
                       <p className="mt-1.5 text-xs leading-relaxed text-[#E7E5E4]">
                         {feed.message ||
-                          "No Android APK package is currently available in kakooza-cyber/Kampala-Four-."}
+                          "No Android APK package is currently available in kakooza-cy/Kampala-Four-."}
                       </p>
                     </div>
                   </div>

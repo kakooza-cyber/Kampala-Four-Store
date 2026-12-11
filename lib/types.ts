@@ -9,6 +9,8 @@ export interface ApkAsset {
   updatedAt: string;
 }
 
+export type ChecksumAsset = ApkAsset;
+
 export interface StoreRelease {
   id: number;
   tagName: string;
@@ -20,6 +22,7 @@ export interface StoreRelease {
   htmlUrl: string;
   prerelease: boolean;
   apkAsset: ApkAsset | null;
+  checksumAsset: ChecksumAsset | null;
   otherAssetsCount: number;
 }
 

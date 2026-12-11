@@ -16,7 +16,7 @@ import { REPO_ISSUES_URL, WEB_GAME_URL } from "@/lib/github-releases";
 const FAQS = [
   {
     q: "How do updates work on Kampala Four Store?",
-    a: "Every time a new release with an Android .apk file is published in the kakooza-cyber/Kampala-Four- GitHub repository, this store reads the release feed and updates the version number, release date, file size, update notes, and download link automatically.",
+    a: "Every time a new release with an Android .apk file is published in the kakooza-cy/Kampala-Four- GitHub repository, this store reads the release feed and updates the version number, release date, file size, update notes, and download link automatically.",
   },
   {
     q: "Why does Android warn about installing unknown apps?",

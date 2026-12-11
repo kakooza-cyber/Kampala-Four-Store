@@ -1,11 +1,18 @@
-import { ApkAsset, ReleasesFeedResult, StoreRelease } from "./types";
+import {
+  ApkAsset,
+  ChecksumAsset,
+  ReleasesFeedResult,
+  StoreRelease,
+} from "./types";
 
-export const REPO_OWNER = "kakooza-cyber";
+export const REPO_OWNER = "kakooza-cy";
 export const REPO_NAME = "Kampala-Four-";
 export const REPO_URL = `https://github.com/${REPO_OWNER}/${REPO_NAME}`;
 export const REPO_RELEASES_URL = `${REPO_URL}/releases`;
 export const REPO_ISSUES_URL = `${REPO_URL}/issues`;
 export const WEB_GAME_URL = "https://kampala-four.vercel.app";
+
+const GITHUB_RELEASES_API_URL = `https://api.github.com/repos/${REPO_OWNER}/${REPO_NAME}/releases`;
 
 interface GitHubAssetResponse {
   id: number;
@@ -68,28 +75,42 @@ function normalizeVersion(tagName: string): string {
     : `v${trimmed}`;
 }
 
+function mapAsset(
+  raw: GitHubAssetResponse,
+  fallbackContentType: string
+): ApkAsset {
+  return {
+    id: raw.id,
+    name: raw.name,
+    sizeBytes: raw.size,
+    sizeFormatted: formatBytes(raw.size),
+    downloadUrl: `/api/releases/asset/${raw.id}`,
+    downloadCount: raw.download_count ?? 0,
+    contentType: raw.content_type || fallbackContentType,
+    updatedAt: raw.updated_at,
+  };
+}
+
 function mapGitHubRelease(raw: GitHubReleaseResponse): StoreRelease {
   const assets = Array.isArray(raw.assets) ? raw.assets : [];
   const rawApk = assets.find((asset) =>
     asset.name.toLowerCase().endsWith(".apk")
   );
+  const rawChecksum = assets.find((asset) =>
+    asset.name.toLowerCase().endsWith(".sha256")
+  );
 
   const apkAsset: ApkAsset | null = rawApk
-    ? {
-        id: rawApk.id,
-        name: rawApk.name,
-        sizeBytes: rawApk.size,
-        sizeFormatted: formatBytes(rawApk.size),
-        downloadUrl: rawApk.browser_download_url,
-        downloadCount: rawApk.download_count ?? 0,
-        contentType:
-          rawApk.content_type || "application/vnd.android.package-archive",
-        updatedAt: rawApk.updated_at,
-      }
+    ? mapAsset(rawApk, "application/vnd.android.package-archive")
+    : null;
+
+  const checksumAsset: ChecksumAsset | null = rawChecksum
+    ? mapAsset(rawChecksum, "text/plain; charset=utf-8")
     : null;
 
   const publishedAt = raw.published_at || raw.created_at;
-  const nonApkCount = rawApk ? Math.max(0, assets.length - 1) : assets.length;
+  const matchedCount = (rawApk ? 1 : 0) + (rawChecksum ? 1 : 0);
+  const otherAssetsCount = Math.max(0, assets.length - matchedCount);
 
   return {
     id: raw.id,
@@ -102,7 +123,34 @@ function mapGitHubRelease(raw: GitHubReleaseResponse): StoreRelease {
     htmlUrl: raw.html_url,
     prerelease: Boolean(raw.prerelease),
     apkAsset,
-    otherAssetsCount: nonApkCount,
+    checksumAsset,
+    otherAssetsCount,
+  };
+}
+
+function buildErrorResult(
+  checkedAt: string,
+  message: string
+): ReleasesFeedResult {
+  return {
+    status: "error",
+    repoOwner: REPO_OWNER,
+    repoName: REPO_NAME,
+    repoUrl: REPO_URL,
+    repoReleasesUrl: REPO_RELEASES_URL,
+    checkedAt,
+    latestApkRelease: null,
+    allReleases: [],
+    message,
+  };
+}
+
+export function getGitHubApiHeaders(token: string, accept = "application/vnd.github+json"): Record<string, string> {
+  return {
+    Accept: accept,
+    Authorization: `Bearer ${token}`,
+    "User-Agent": "Kampala-Four-Store",
+    "X-GitHub-Api-Version": "2022-11-28",
   };
 }
 
@@ -110,74 +158,61 @@ export async function fetchKampalaFourReleases(options?: {
   bypassCache?: boolean;
 }): Promise<ReleasesFeedResult> {
   const checkedAt = new Date().toISOString();
-  const endpoint = `https://api.github.com/repos/${REPO_OWNER}/${REPO_NAME}/releases?per_page=20`;
+  const token = process.env.GITHUB_TOKEN?.trim();
 
-  const headers: Record<string, string> = {
-    Accept: "application/vnd.github+json",
-    "User-Agent": "Kampala-Four-Store",
-    "X-GitHub-Api-Version": "2022-11-28",
-  };
-
-  if (process.env.GITHUB_TOKEN) {
-    headers.Authorization = `Bearer ${process.env.GITHUB_TOKEN}`;
+  if (!token) {
+    return buildErrorResult(
+      checkedAt,
+      "Server configuration error: GITHUB_TOKEN is missing. Configure GITHUB_TOKEN in your server environment to load releases from the private repository."
+    );
   }
+
+  const headers = getGitHubApiHeaders(token);
 
   try {
     const response = await fetch(
-      endpoint,
+      GITHUB_RELEASES_API_URL,
       options?.bypassCache
         ? { headers, cache: "no-store" }
         : { headers, next: { revalidate: 180 } }
     );
 
-    if (response.status === 404) {
-      return {
-        status: "no_apk_release",
-        repoOwner: REPO_OWNER,
-        repoName: REPO_NAME,
-        repoUrl: REPO_URL,
-        repoReleasesUrl: REPO_RELEASES_URL,
+    if (response.status === 401) {
+      return buildErrorResult(
         checkedAt,
-        latestApkRelease: null,
-        allReleases: [],
-        message:
-          "No published releases were found for kakooza-cyber/Kampala-Four- yet.",
-      };
+        "GitHub authentication failed (401). Verify that the server GITHUB_TOKEN is valid and has not expired."
+      );
+    }
+
+    if (response.status === 403) {
+      const rateLimitRemaining = response.headers.get("x-ratelimit-remaining");
+      const reason =
+        rateLimitRemaining === "0"
+          ? "GitHub API rate limit reached (403). Please try again in a few minutes."
+          : "Access forbidden by GitHub (403). Ensure the server GITHUB_TOKEN has read access to the private repository.";
+      return buildErrorResult(checkedAt, reason);
+    }
+
+    if (response.status === 404) {
+      return buildErrorResult(
+        checkedAt,
+        "GitHub repository or releases endpoint not found (404). Verify kakooza-cy/Kampala-Four- exists and GITHUB_TOKEN has access to this private repository."
+      );
     }
 
     if (!response.ok) {
-      const rateLimitRemaining = response.headers.get("x-ratelimit-remaining");
-      const reason =
-        response.status === 403 && rateLimitRemaining === "0"
-          ? "GitHub API rate limit reached temporarily. Please try again in a few minutes or open GitHub Releases directly."
-          : `GitHub Releases returned status ${response.status}. Please try checking again shortly.`;
-
-      return {
-        status: "error",
-        repoOwner: REPO_OWNER,
-        repoName: REPO_NAME,
-        repoUrl: REPO_URL,
-        repoReleasesUrl: REPO_RELEASES_URL,
+      return buildErrorResult(
         checkedAt,
-        latestApkRelease: null,
-        allReleases: [],
-        message: reason,
-      };
+        `GitHub Releases API returned status ${response.status}. Please try checking again shortly.`
+      );
     }
 
     const payload = (await response.json()) as unknown;
     if (!Array.isArray(payload)) {
-      return {
-        status: "error",
-        repoOwner: REPO_OWNER,
-        repoName: REPO_NAME,
-        repoUrl: REPO_URL,
-        repoReleasesUrl: REPO_RELEASES_URL,
+      return buildErrorResult(
         checkedAt,
-        latestApkRelease: null,
-        allReleases: [],
-        message: "Unexpected response format from GitHub Releases.",
-      };
+        "Unexpected response format from GitHub Releases."
+      );
     }
 
     const publishedReleases = (payload as GitHubReleaseResponse[])
@@ -210,7 +245,7 @@ export async function fetchKampalaFourReleases(options?: {
         allReleases: publishedReleases,
         message: hasNonApkReleases
           ? "Published releases exist on GitHub, but none include an Android .apk file yet."
-          : "No APK release has been published yet in kakooza-cyber/Kampala-Four-. As soon as a release with a .apk asset is published, it will appear here automatically.",
+          : "No APK release has been published yet in kakooza-cy/Kampala-Four-. As soon as a release with a .apk asset is published, it will appear here automatically.",
       };
     }
 
@@ -226,17 +261,9 @@ export async function fetchKampalaFourReleases(options?: {
       message: null,
     };
   } catch {
-    return {
-      status: "error",
-      repoOwner: REPO_OWNER,
-      repoName: REPO_NAME,
-      repoUrl: REPO_URL,
-      repoReleasesUrl: REPO_RELEASES_URL,
+    return buildErrorResult(
       checkedAt,
-      latestApkRelease: null,
-      allReleases: [],
-      message:
-        "Could not connect to GitHub Releases right now. Check your connection or open the repository releases page directly.",
-    };
+      "Could not connect to GitHub Releases right now. Please try again shortly."
+    );
   }
 }

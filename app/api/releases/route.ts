@@ -7,10 +7,12 @@ export async function GET(request: NextRequest) {
   const bypassCache = request.nextUrl.searchParams.get("refresh") === "1";
   const result = await fetchKampalaFourReleases({ bypassCache });
 
+  const shouldNoStore = bypassCache || result.status === "error";
+
   return NextResponse.json(result, {
     status: 200,
     headers: {
-      "Cache-Control": bypassCache
+      "Cache-Control": shouldNoStore
         ? "no-store"
         : "public, s-maxage=180, stale-while-revalidate=300",
     },
